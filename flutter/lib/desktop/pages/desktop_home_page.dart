@@ -77,7 +77,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
           builder: (_, data) => data.hasData ? data.data! : const Offstage(),
         ),
-        buildPluginEntry(),
       ],
     );
   }
