@@ -11,6 +11,7 @@ import 'package:flutter_hbb/common/widgets/autocomplete.dart';
 import 'package:flutter_hbb/common/widgets/login.dart';
 import 'package:flutter_hbb/common/widgets/peers_view.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
+import 'package:flutter_hbb/models/ab_model.dart';
 import 'package:flutter_hbb/models/peer_model.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/server_model.dart';
@@ -1203,7 +1204,8 @@ class _SpbimHubShellState extends State<SpbimHubShell> {
                   bind.mainLoadRecentPeers();
                   bind.mainLoadFavPeers();
                   if (gFFI.userModel.isLogin) {
-                    await gFFI.abModel.pullAb();
+                    await gFFI.abModel.pullAb(
+                        force: ForcePullAb.listAndCurrent, quiet: false);
                     await gFFI.groupModel.pull();
                   }
                   if (mounted) setState(() {});
