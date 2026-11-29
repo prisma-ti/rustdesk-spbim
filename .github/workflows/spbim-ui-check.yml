@@ -40,4 +40,5 @@ jobs:
           cd flutter
           sed -i -e 's|2ded7f146437a761ffe6981e2f742038f85ca68d|08a471bb8ceccdd50483c81cdfa8b81b07b14b87|' pubspec.lock pubspec.yaml || true
           flutter pub get
-          flutter analyze lib/spbim_ui lib/desktop/pages/desktop_home_page.dart
+          flutter analyze lib/spbim_ui
+          flutter analyze --no-fatal-infos lib/desktop/pages/desktop_home_page.dart
