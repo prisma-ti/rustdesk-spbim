@@ -1,0 +1,43 @@
+name: SPBIM UI Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths:
+      - 'flutter/lib/spbim_ui/**'
+      - 'flutter/lib/desktop/pages/desktop_home_page.dart'
+      - '.github/workflows/spbim-ui-check.yml'
+
+jobs:
+  bridge:
+    uses: ./.github/workflows/bridge.yml
+
+  flutter-analyze:
+    needs: [bridge]
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download generated bridge
+        uses: actions/download-artifact@v4
+        with:
+          name: bridge-artifact
+          path: ./
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.24.5"
+          cache: true
+
+      - name: Analyze SPBIM UI
+        shell: bash
+        run: |
+          cd flutter
+          sed -i -e 's|2ded7f146437a761ffe6981e2f742038f85ca68d|08a471bb8ceccdd50483c81cdfa8b81b07b14b87|' pubspec.lock pubspec.yaml || true
+          flutter pub get
+          flutter analyze lib/spbim_ui lib/desktop/pages/desktop_home_page.dart
