@@ -19,6 +19,7 @@ import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
+import 'brand_config.dart';
 import 'spbim_theme.dart';
 
 enum SpbimNavSection {
@@ -52,7 +53,7 @@ class _SpbimHubShellState extends State<SpbimHubShell> {
   _ConnectMode _connectMode = _ConnectMode.control;
   bool _hidePassword = false;
   String _selectedDepartment = 'Todos';
-  String _serverHostLabel = 'hoptodesk.spbim.com.br';
+  String _serverHostLabel = BrandConfig.defaultServerHost;
   Timer? _statusTimer;
   Iterable<Peer> _autocompleteOpts = const Iterable<Peer>.empty();
 
@@ -313,22 +314,27 @@ class _SpbimHubShellState extends State<SpbimHubShell> {
                 height: 36,
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: BrandConfig.iconTileBg,
                   borderRadius: BorderRadius.circular(10),
+                  border: BrandConfig.isPrisma
+                      ? Border.all(color: BrandConfig.iconTileBorder)
+                      : null,
                 ),
                 child: loadIcon(26),
               ),
-              const SizedBox(height: 4),
-              const Text(
-                'Hoptodesk',
-                style: TextStyle(
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFFA5B4FC),
-                  letterSpacing: 0.3,
-                  height: 1.0,
+              if (BrandConfig.iconCaption.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                const Text(
+                  BrandConfig.iconCaption,
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFA5B4FC),
+                    letterSpacing: 0.3,
+                    height: 1.0,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
           const SizedBox(width: 12),
@@ -337,7 +343,7 @@ class _SpbimHubShellState extends State<SpbimHubShell> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'SPBIM Remoto',
+                  BrandConfig.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -348,7 +354,7 @@ class _SpbimHubShellState extends State<SpbimHubShell> {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  'Hub Corporativo',
+                  BrandConfig.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -368,9 +374,11 @@ class _SpbimHubShellState extends State<SpbimHubShell> {
     return Obx(() {
       final logged = gFFI.userModel.isLogin;
       final name = logged ? gFFI.userModel.displayNameOrUserName : 'Entrar na conta';
-      final subtitle = logged ? 'Conta SPBIM conectada' : 'Clique para autenticar';
-      final initial =
-          logged && name.isNotEmpty ? name.substring(0, 1).toUpperCase() : 'S';
+      final subtitle =
+          logged ? BrandConfig.accountConnectedLabel : 'Clique para autenticar';
+      final initial = logged && name.isNotEmpty
+          ? name.substring(0, 1).toUpperCase()
+          : BrandConfig.avatarFallbackInitial;
 
       return InkWell(
         onTap: logged ? null : loginDialog,
@@ -378,7 +386,7 @@ class _SpbimHubShellState extends State<SpbimHubShell> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
           decoration: BoxDecoration(
-            color: const Color(0x0AFFFFFF),
+            color: BrandConfig.userCardBg,
             borderRadius: BorderRadius.circular(11),
             border: Border.all(color: const Color(0x14FFFFFF)),
           ),
@@ -452,15 +460,9 @@ class _SpbimHubShellState extends State<SpbimHubShell> {
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(9),
-              gradient: active
-                  ? const LinearGradient(
-                      colors: [Color(0x28FF5A2E), Color(0x2E7B2FF7)],
-                    )
-                  : null,
+              gradient: active ? BrandConfig.navActiveGradient : null,
               border: Border.all(
-                color: active
-                    ? const Color(0x597B2FF7)
-                    : Colors.transparent,
+                color: active ? BrandConfig.navActiveBorder : Colors.transparent,
               ),
             ),
             child: Row(
@@ -616,7 +618,7 @@ class _SpbimHubShellState extends State<SpbimHubShell> {
           break;
         case SpbimNavSection.departments:
           title = 'Departamentos e Dispositivos';
-          subtitle = 'Estações organizadas por grupo e departamento na SPBIM';
+          subtitle = BrandConfig.departmentsSubtitle;
           break;
         case SpbimNavSection.favorites:
           title = 'Estações Favoritas';
@@ -948,7 +950,7 @@ class _SpbimHubShellState extends State<SpbimHubShell> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFFE8EFFF) : const Color(0xFFF1F4F9),
+          color: active ? BrandConfig.chipActiveBg : const Color(0xFFF1F4F9),
           borderRadius: BorderRadius.circular(7),
         ),
         child: Text(
@@ -1281,7 +1283,7 @@ class _SpbimHubShellState extends State<SpbimHubShell> {
                         Text(
                           gFFI.userModel.isLogin
                               ? 'Nenhuma estação encontrada neste filtro.'
-                              : 'Entre na sua conta SPBIM ou conecte pelo ID acima.',
+                              : BrandConfig.loginOrConnectHint,
                           style: const TextStyle(
                               fontSize: 13, color: SpbimTheme.muted),
                         ),
@@ -1400,9 +1402,9 @@ class _SpbimHubShellState extends State<SpbimHubShell> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF4FF),
+                      color: BrandConfig.rowConnectBg,
                       borderRadius: BorderRadius.circular(7),
-                      border: Border.all(color: const Color(0xFFC7D9FF)),
+                      border: Border.all(color: BrandConfig.rowConnectBorder),
                     ),
                     child: const Text(
                       'Conectar',
