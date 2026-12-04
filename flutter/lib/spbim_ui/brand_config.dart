@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class BrandConfig {
   BrandConfig._();
 
-  static const String activeBrand = 'spbim';
+  static const String activeBrand = 'prisma';
   static const bool isPrisma = activeBrand == 'prisma';
 
   // Textos por marca
